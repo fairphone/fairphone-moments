@@ -12,10 +12,74 @@ sast:
     reports:
       sast: gl-sast-report.json
 
-#owasp:dependency:security:check:
-#  extends:
-#    - .gradle-android-job
-#    - .rule:if-no-version-upgrade-requested
-#  stage: test
-#  script:
-#    - ./gradlew dependencyCheckUpdate dependencyCheckAnalyze
+build:cyclonedx-direct:bom:
+  extends:
+    - .gradle-android-job
+    - .rule:if-no-version-upgrade-requested
+  interruptible: true
+  stage: build
+  script:
+    - ./gradlew cyclonedxDirectBom
+  artifacts:
+    paths:
+      - app/build/reports/cyclonedx-direct/bom.json
+    expire_in: 1 hour
+
+# Reports are generated with --exit-code 0 so they are always produced; the
+# final command gates the job on CRITICAL/HIGH findings.
+.trivy:scan:
+  stage: test
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  needs:
+    - job: build:cyclonedx-direct:bom
+      artifacts: true
+  variables:
+    BOM_PATH: app/build/reports/cyclonedx-direct/bom.json
+    TRIVY_CACHE_DIR: ".trivycache/"
+  script:
+    - mkdir -p reports
+    - trivy image -q --download-db-only
+    - trivy sbom --exit-code 0 --severity CRITICAL,HIGH -q -f json -o reports/trivy-sbom-report.json $BOM_PATH
+    - trivy sbom --exit-code 0 --severity CRITICAL,HIGH -q --format template --template '@/contrib/gitlab.tpl' -o reports/gl-dependency-scanning-report.json $BOM_PATH
+    - trivy sbom --exit-code 1 --severity CRITICAL,HIGH -q $BOM_PATH
+  cache:
+    key: trivy-db-cache
+    paths:
+      - .trivycache/
+
+# Branch and merge request pipelines: short-lived reports for the MR security widget.
+trivy:scan:
+  extends: .trivy:scan
+  interruptible: true
+  rules:
+    - if: $NEW_VERSION == null && $CI_COMMIT_TAG == null
+  artifacts:
+    when: always
+    reports:
+      dependency_scanning: reports/gl-dependency-scanning-report.json
+    expire_in: 1 week
+
+# Release pipelines: SBOM and scan report are kept indefinitely for CRA
+# vulnerability handling and linked from the GitLab Release by create-release.
+# CRITICAL/HIGH findings fail the job, which blocks signing, deployment and the
+# release; reports are still uploaded so the findings can be reviewed.
+trivy:scan:release:
+  extends:
+    - .trivy:scan
+    - .release-rule
+  after_script:
+    - mkdir -p reports
+    - cp $BOM_PATH reports/bom.json
+    - echo "TRIVY_SCAN_JOB_ID=$CI_JOB_ID" >> trivy.env
+  artifacts:
+    when: always
+    reports:
+      dependency_scanning: reports/gl-dependency-scanning-report.json
+      dotenv: trivy.env
+    paths:
+      - reports/bom.json
+      - reports/trivy-sbom-report.json
+      - reports/gl-dependency-scanning-report.json
+    expire_in: never

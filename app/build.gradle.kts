@@ -17,6 +17,7 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.gradle.license.report)
     alias(libs.plugins.owasp.dependencycheck)
+    alias(libs.plugins.cyclonedx)
 }
 
 val versionMajor = project.property("versionMajor") as String
@@ -188,5 +189,9 @@ dependencyCheck {
 
 licenseReport {
     allowedLicensesFile = file("$rootDir/config/licenses/allowed-licenses.json")
+}
+
+tasks.cyclonedxDirectBom {
+    includeConfigs = listOf("releaseRuntimeClasspath")
 }
 

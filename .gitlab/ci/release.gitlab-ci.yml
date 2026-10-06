@@ -12,6 +12,8 @@ create-release:
   needs:
     - job: deploy:release:apk:gitlab-registry
       artifacts: true
+    - job: trivy:scan:release
+      artifacts: true
   script:
     - echo "Running job $CI_JOB_NAME for tag $CI_COMMIT_TAG"
   release:
@@ -21,3 +23,7 @@ create-release:
       links:
         - name: $FILENAME
           url: $ARTIFACT_URL
+        - name: SBOM (CycloneDX) bom.json
+          url: ${CI_PROJECT_URL}/-/jobs/${TRIVY_SCAN_JOB_ID}/artifacts/raw/reports/bom.json
+        - name: Trivy SBOM report trivy-sbom-report.json
+          url: ${CI_PROJECT_URL}/-/jobs/${TRIVY_SCAN_JOB_ID}/artifacts/raw/reports/trivy-sbom-report.json

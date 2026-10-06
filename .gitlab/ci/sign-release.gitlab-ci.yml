@@ -18,6 +18,8 @@ sign:release:apk:
       artifacts: false
     - job: lint:release
       artifacts: false
+    - job: trivy:scan:release
+      artifacts: false
   variables:
     APK_BUILD_PATH: app/build/outputs/apk/release
     UNSIGNED_APK_PATH: SpringLauncher_${CI_COMMIT_TAG}-release.apk
@@ -54,6 +56,8 @@ sign:release:bundle:
     - job: test
       artifacts: false
     - job: lint:release
+      artifacts: false
+    - job: trivy:scan:release
       artifacts: false
   variables:
     BUNDLE_BUILD_PATH: app/build/outputs/bundle/release
