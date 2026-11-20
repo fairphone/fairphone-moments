@@ -12,8 +12,6 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.view.View
-import android.view.View.OnAttachStateChangeListener
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
@@ -34,6 +32,9 @@ import com.fairphone.spring.launcher.ui.component.SwitchAnimationState
 import com.fairphone.spring.launcher.ui.component.SwitchStateChangeOverlayScreen
 import com.fairphone.spring.launcher.ui.theme.SpringLauncherTheme
 import com.fairphone.spring.launcher.util.Constants
+import com.fairphone.spring.launcher.util.MomentsSwitchHandler
+import com.fairphone.spring.launcher.util.PendingHomeStart
+import com.fairphone.spring.launcher.util.SwitchWindowBlur
 import org.koin.android.ext.android.inject
 
 class SwitchStateChangeActivity : ComponentActivity() {
@@ -44,29 +45,28 @@ class SwitchStateChangeActivity : ComponentActivity() {
         }
 
     private val viewModel: SwitchStateChangeViewModel by inject()
+    private val pendingHomeStart: PendingHomeStart by inject()
+    private val momentsSwitchHandler by lazy {
+        MomentsSwitchHandler(this, pendingHomeStart, ::onAnimationDone)
+    }
+
+    private val blur = SwitchWindowBlur()
 
     private var switchState: SwitchState? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Enable blur behind
-        setupWindow()
-        setupWindowBlurListener()
+        blur.setup(window)
 
         handleIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // A recreation (config change) must replay this intent, not the one that started us
+        setIntent(intent)
         handleIntent(intent)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        if (switchState == SwitchState.DISABLED) {
-            SpringLauncherHomeActivity.stop()
-        }
     }
 
     private fun handleIntent(intent: Intent) {
@@ -85,13 +85,11 @@ class SwitchStateChangeActivity : ComponentActivity() {
             return
         }
 
-        // handleDnd
-        handleDnd(switchState!!)
-
-        // Handle lockscreen wallpaper
-        handleLockscreenWallpaper(switchState!!)
-
-        if (shouldShowOverlay(intent)) {
+        val isOverlayCase =
+            viewModel.onSwitchEvent(switchState!!, shouldShowOverlay(intent), momentsSwitchHandler)
+        if (isOverlayCase) {
+            // singleInstance: an earlier non-overlay intent may have removed the blur
+            blur.restore(window)
             setContent {
                 SpringLauncherTheme {
                     val activeProfile by viewModel.activeProfile.collectAsStateWithLifecycle()
@@ -108,32 +106,12 @@ class SwitchStateChangeActivity : ComponentActivity() {
                 }
             }
         } else {
-            when (switchState) {
-                SwitchState.ENABLED -> {
-                    SpringLauncherHomeActivity.start(context = this)
-                }
-
-                SwitchState.DISABLED -> {
-                    SpringLauncherHomeActivity.stop()
-                }
-                else -> {
-                    // Do nothing
-                }
-            }
-            onAnimationDone()
+            blur.remove(window)
         }
     }
 
     private fun checkIfDndAccessIsEnabled() {
 
-    }
-
-    private fun handleDnd(switchState: SwitchState) {
-        viewModel.handleDnd(this, switchState)
-    }
-
-    private fun handleLockscreenWallpaper(switchState: SwitchState) {
-        viewModel.handleLockscreenWallpaper(this, switchState)
     }
 
     private fun onAnimationDone() {
@@ -161,48 +139,6 @@ class SwitchStateChangeActivity : ComponentActivity() {
      */
     private fun shouldShowOverlay(intent: Intent?): Boolean {
         return intent?.getBooleanExtra(Constants.EXTRA_SHOW_OVERLAY, false) == true
-    }
-
-    private fun setupWindow() {
-        window.apply {
-            addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            attributes.blurBehindRadius = 20
-            setBackgroundDrawableResource(android.R.color.transparent)
-        }
-    }
-
-    private fun setupWindowBlurListener() {
-        val windowBlurEnabledListener: java.util.function.Consumer<Boolean> =
-            object : java.util.function.Consumer<Boolean> {
-                override fun accept(value: Boolean) {
-                    updateWindowForBlurs(value)
-                }
-            }
-        window.decorView.addOnAttachStateChangeListener(
-            object : OnAttachStateChangeListener {
-                @Override
-                override fun onViewAttachedToWindow(v: View) {
-                    windowManager.addCrossWindowBlurEnabledListener(
-                        windowBlurEnabledListener
-                    )
-                }
-
-                @Override
-                override fun onViewDetachedFromWindow(v: View) {
-                    windowManager.removeCrossWindowBlurEnabledListener(
-                        windowBlurEnabledListener
-                    )
-                }
-            });
-    }
-
-    private fun updateWindowForBlurs(blursEnabled: Boolean) {
-        window.apply {
-            setDimAmount(if (blursEnabled) .1f else .4f)
-            setBackgroundBlurRadius(80)
-            attributes.blurBehindRadius = 10
-            attributes = attributes
-        }
     }
 }
 

@@ -8,6 +8,7 @@
 
 package com.fairphone.spring.launcher.di
 
+import com.fairphone.spring.launcher.activity.viewmodel.MomentsWallpaperViewModel
 import com.fairphone.spring.launcher.activity.viewmodel.SwitchStateChangeViewModel
 import com.fairphone.spring.launcher.ui.screen.home.HomeScreenViewModel
 import com.fairphone.spring.launcher.ui.screen.mode.creator.CreateModeViewModel
@@ -38,6 +39,7 @@ val uiModule = module {
     viewModelOf(::AllowedNotificationsAppsViewModel)
     viewModelOf(::AllowedContactSelectorViewModel)
     viewModelOf(::SwitchStateChangeViewModel)
+    viewModelOf(::MomentsWallpaperViewModel)
     viewModelOf(::CreateModeViewModel)
     viewModelOf(::OnBoardingViewModel)
     viewModelOf(::OnBoardingStatusViewModel)

@@ -137,6 +137,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(top = 12.dp),
                     activeProfile = activeProfile,
                     appUsageMode = appUsageMode,
+                    isContentVisible = isContentVisible,
                     onModeSwitcherButtonClick = onModeSwitcherButtonClick,
                     onTooltipClick = onTooltipClick
                 )

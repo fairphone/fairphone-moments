@@ -23,7 +23,13 @@ import com.fairphone.spring.launcher.domain.usecase.profile.SetApplicationUsageM
 import com.fairphone.spring.launcher.domain.usecase.profile.SetEditedProfileUseCase
 import com.fairphone.spring.launcher.domain.usecase.profile.SweepOrphanZenRulesUseCase
 import com.fairphone.spring.launcher.domain.usecase.profile.UpdateLauncherProfileUseCase
+import com.fairphone.spring.launcher.util.MomentsHomeSession
 import com.fairphone.spring.launcher.util.DeviceSoundManager
+import com.fairphone.spring.launcher.util.MomentsColorSync
+import com.fairphone.spring.launcher.util.MomentsSwitchCoordinator
+import com.fairphone.spring.launcher.util.MomentsWallpaperManager
+import com.fairphone.spring.launcher.util.PendingHomeStart
+import org.koin.core.module.dsl.createdAtStart
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -46,4 +52,11 @@ val domainModule = module {
     factoryOf(::SetApplicationUsageModeUseCase)
 
     factoryOf(::DeviceSoundManager)
+
+    // Moments wallpaper and switch: process-wide state, so singletons.
+    singleOf(::MomentsWallpaperManager)
+    singleOf(::MomentsColorSync) { createdAtStart() }
+    singleOf(::MomentsHomeSession)
+    singleOf(::MomentsSwitchCoordinator)
+    singleOf(::PendingHomeStart)
 }

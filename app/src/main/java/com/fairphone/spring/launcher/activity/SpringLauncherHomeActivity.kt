@@ -9,66 +9,92 @@
 package com.fairphone.spring.launcher.activity
 
 import android.annotation.SuppressLint
-import android.content.Context
+import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.window.OnBackInvokedCallback
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.fairphone.spring.launcher.activity.viewmodel.MomentsWallpaperEvent
+import com.fairphone.spring.launcher.activity.viewmodel.MomentsWallpaperViewModel
 import com.fairphone.spring.launcher.ui.screen.LauncherHomeScreen
-import com.fairphone.spring.launcher.util.Constants
-import kotlinx.coroutines.delay
+import com.fairphone.spring.launcher.util.holdsHomeRole
+import com.fairphone.spring.launcher.util.startHomeActivity
 import kotlinx.coroutines.launch
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
-private const val ON_FINISH_DELAY = 400L
-
+/**
+ * The Moments home. Its window is transparent: the Moments wallpaper draws the gradient behind
+ * the UI. The wallpaper protocol and the exit run in [MomentsWallpaperViewModel].
+ */
 class SpringLauncherHomeActivity : ComponentActivity() {
 
-    companion object {
-        fun start(context: Context) {
-            val intent = Intent(context, SpringLauncherHomeActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
-                        Intent.FLAG_ACTIVITY_NO_ANIMATION
-            }
-            context.startActivity(intent)
-        }
+    private val viewModel: MomentsWallpaperViewModel by viewModel()
 
-        private var instance: SpringLauncherHomeActivity? = null
-
-        fun stop() {
-            Log.d(Constants.LOG_TAG, "Stopping SpringLauncherHomeActivity")
-            instance?.finish()
-        }
-    }
-
-    private val isContentVisibleState = mutableStateOf(false)
+    private val wallpaperTrigger = WindowShownTrigger()
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        instance = this
+        // Transparent, not translucent: a translucent window would let activities behind it
+        // (e.g. Launcher3) show through instead of the wallpaper.
+        window.setBackgroundDrawableResource(android.R.color.transparent)
+        // Recreated (e.g. a theme change while in another app): back like on a restart.
+        if (savedInstanceState != null) viewModel.onReturningToHome()
 
         setContent {
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             LauncherHomeScreen(
-                isContentVisibleState = isContentVisibleState,
+                isContentVisible = uiState.isContentVisible,
+                isWallpaperAnimationDone = uiState.isWallpaperAnimationDone,
+                // The fallback stands in for the wallpaper the system hides on a return.
+                drawsOwnBackground = uiState.drawsOwnBackground || uiState.coversWallpaper,
+                onContentShown = viewModel::onContentShown,
             )
         }
+
+        collectWallpaperEvents()
     }
 
-    override fun finish() {
-        finishWithDelay()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.onNewIntent()
+        requestShowWallpaper()
     }
 
-    private fun finishWithDelay() {
-        isContentVisibleState.value = false
-        lifecycleScope.launch {
-            delay(ON_FINISH_DELAY) // delay set to let the exit animation show properly
-            super.finish()
+    override fun onRestart() {
+        super.onRestart()
+        // Not on unlock: the wallpaper stays shown, and the fallback would delay the first frame.
+        if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+            viewModel.onReturningToHome()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.onVisibilityChanged(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.onVisibilityChanged(false)
+        wallpaperTrigger.onStop()
+        viewModel.uncoverWallpaper()
+    }
+
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        wallpaperTrigger.onEnterAnimationComplete(this)
+        viewModel.uncoverWallpaper()
+    }
+
+    /** Leaving Moments goes through the wallpaper's slide-out, see [MomentsWallpaperViewModel]. */
+    override fun finish() {
+        viewModel.requestExit()
     }
 
     private val onBackInInvokedCallback: OnBackInvokedCallback = OnBackInvokedCallback {
@@ -80,12 +106,36 @@ class SpringLauncherHomeActivity : ComponentActivity() {
         super.onResume()
         onBackInvokedDispatcher.registerOnBackInvokedCallback(0, onBackInInvokedCallback)
         hideGestureBar()
+        if (viewModel.onResumed(isFinishing, holdsHomeRole())) {
+            requestShowWallpaper()
+        }
     }
 
     override fun onPause() {
         super.onPause()
         onBackInvokedDispatcher.unregisterOnBackInvokedCallback(onBackInInvokedCallback)
         showGestureBar()
+    }
+
+    /** Performs the view model's exit events, also while not started; Finish really finishes. */
+    private fun collectWallpaperEvents() {
+        lifecycleScope.launch {
+            viewModel.events.collect { event ->
+                when (event) {
+                    MomentsWallpaperEvent.LaunchDefaultHome -> startHomeActivity()
+                    MomentsWallpaperEvent.Finish -> super.finish()
+                }
+            }
+        }
+    }
+
+    /** Sends the wallpaper's ON once the window is shown, see [WindowShownTrigger]. */
+    private fun requestShowWallpaper() {
+        wallpaperTrigger.request(this) {
+            if (viewModel.canShowWallpaper(isFinishing, holdsHomeRole())) {
+                viewModel.showWallpaper()
+            }
+        }
     }
 
     private fun hideGestureBar() {

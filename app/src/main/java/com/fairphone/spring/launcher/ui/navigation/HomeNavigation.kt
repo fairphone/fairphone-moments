@@ -9,19 +9,16 @@
 package com.fairphone.spring.launcher.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,6 +29,9 @@ import androidx.navigation.compose.rememberNavController
 import com.fairphone.spring.launcher.activity.LauncherSettingsActivity
 import com.fairphone.spring.launcher.data.model.colors
 import com.fairphone.spring.launcher.data.prefs.UsageMode
+import com.fairphone.spring.launcher.ui.animations.homeEnterTransition
+import com.fairphone.spring.launcher.ui.animations.homeExitTransition
+import com.fairphone.spring.launcher.ui.animations.launcherBackground
 import com.fairphone.spring.launcher.ui.component.LauncherBackground
 import com.fairphone.spring.launcher.ui.component.SystemUiController
 import com.fairphone.spring.launcher.ui.screen.home.HomeScreen
@@ -69,6 +69,7 @@ const val FADE_IN_DURATION = 200
 @Composable
 fun HomeNavigation(
     navController: NavHostController = rememberNavController(),
+    drawsOwnBackground: Boolean,
     showEntryAnimation: Boolean,
     isContentVisible: Boolean
 ) {
@@ -81,37 +82,30 @@ fun HomeNavigation(
         enterTransition = { fadeIn(animationSpec = tween(FADE_IN_DURATION)) },
         exitTransition = { fadeOut(animationSpec = tween(FADE_IN_DURATION)) }
     ) {
-        val homeEnterTransition = if (showEntryAnimation) {
-            expandVertically(
-                expandFrom = Alignment.Top,
-                animationSpec = tween(
-                    durationMillis = ENTER_EXIT_DURATION
-                )
-            )
-        } else {
-            fadeIn(animationSpec = tween(FADE_IN_DURATION))
-        }
-        val homeExitTransition = shrinkVertically(
-            shrinkTowards = Alignment.Top,
-            animationSpec = tween(
-                durationMillis = ENTER_EXIT_DURATION
-            )
-        )
+        val homeEnterTransition = homeEnterTransition(drawsOwnBackground, showEntryAnimation)
+        val homeExitTransition = homeExitTransition(drawsOwnBackground)
 
         composable<Home> {
             val viewModel: HomeScreenViewModel = koinViewModel()
             val screenState by viewModel.screenState.collectAsStateWithLifecycle()
 
+            // Fallback: the profile can load after the content turned visible; start hidden so
+            // the expand-from-top entry still plays (the old 100 ms delay used to hide this).
+            val homeVisibleState = remember {
+                MutableTransitionState(if (drawsOwnBackground) false else isContentVisible)
+            }
+            homeVisibleState.targetState = isContentVisible
+
             if (screenState != null) {
                 AnimatedVisibility(
-                    visible = isContentVisible,
+                    visibleState = homeVisibleState,
                     enter = homeEnterTransition,
                     exit = homeExitTransition,
                 ) {
                     LauncherBackground(
                         colors = screenState!!.activeProfile.colors(),
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.background)
+                        drawGradient = drawsOwnBackground,
+                        modifier = Modifier.launcherBackground(drawsOwnBackground)
                     ) {
                         Box(
                             modifier = Modifier
@@ -164,22 +158,8 @@ fun HomeNavigation(
             val context = LocalContext.current
             val coroutineScope = rememberCoroutineScope()
 
-            val homeEnterTransition = if (showEntryAnimation) {
-                expandVertically(
-                    expandFrom = Alignment.Top,
-                    animationSpec = tween(
-                        durationMillis = ENTER_EXIT_DURATION
-                    )
-                )
-            } else {
-                fadeIn(animationSpec = tween(FADE_IN_DURATION))
-            }
-            val homeExitTransition = shrinkVertically(
-                shrinkTowards = Alignment.Top,
-                animationSpec = tween(
-                    durationMillis = ENTER_EXIT_DURATION
-                )
-            )
+            val homeEnterTransition = homeEnterTransition(drawsOwnBackground, showEntryAnimation)
+            val homeExitTransition = homeExitTransition(drawsOwnBackground)
 
             if (screenState != null) {
                 AnimatedVisibility(
@@ -189,8 +169,8 @@ fun HomeNavigation(
                 ) {
                     LauncherBackground(
                         colors = screenState!!.activeProfile.colors(),
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.background)
+                        drawGradient = drawsOwnBackground,
+                        modifier = Modifier.launcherBackground(drawsOwnBackground)
                     ) {
                         ModeSwitcherScreen(
                             currentLauncherProfile = screenState!!.activeProfile,

@@ -11,10 +11,12 @@ package com.fairphone.spring.launcher.util
 import android.app.UiModeManager
 import android.app.WallpaperManager
 import android.app.admin.DevicePolicyManager
+import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Context.CONNECTIVITY_SERVICE
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
@@ -219,6 +221,11 @@ fun Context.isDarkModeEnabled(): Boolean {
     return uiModeManager().nightMode == UiModeManager.MODE_NIGHT_YES
 }
 
+/** The configuration's night mode, as Compose's isSystemInDarkTheme(). */
+fun Context.isSystemInDarkTheme(): Boolean =
+    (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+
 fun Context.isDoNotDisturbAccessGranted(): Boolean {
     return notificationManager().isNotificationPolicyAccessGranted
 }
@@ -266,6 +273,20 @@ fun Context.isAppDefaultLauncher(): Boolean {
     return resolveInfo?.activityInfo?.packageName == packageName
 }
 
+/** Whether this app holds the home role; true if the role service is unavailable. */
+fun Context.holdsHomeRole(): Boolean =
+    getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_HOME) ?: true
+
+/** Starts [packageName]'s home activity, or the default home if null, adding [extraFlags]. */
+fun Context.startHomeActivity(packageName: String? = null, extraFlags: Int = 0) {
+    startActivity(
+        Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            packageName?.let(::setPackage)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or extraFlags
+        }
+    )
+}
 
 fun Context.fakeApp(name: String, isWorkApp: Boolean = false): AppInfo =
     AppInfo(

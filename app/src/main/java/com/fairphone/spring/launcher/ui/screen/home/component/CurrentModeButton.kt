@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
@@ -73,12 +74,14 @@ fun ColumnScope.CurrentModeButton(
     modifier: Modifier = Modifier,
     activeProfile: LauncherProfile,
     appUsageMode: UsageMode,
+    isContentVisible: Boolean = true,
     onModeSwitcherButtonClick: () -> Unit,
     onTooltipClick: () -> Unit
 ) {
     CurrentModeButtonTooltip(
         modifier = modifier.align(Alignment.CenterHorizontally),
         appUsageMode = appUsageMode,
+        isContentVisible = isContentVisible,
         onTooltipClick = onTooltipClick
     ) { modifier ->
 
@@ -136,6 +139,7 @@ fun ColumnScope.CurrentModeButton(
 fun CurrentModeButtonTooltip(
     modifier: Modifier = Modifier,
     appUsageMode: UsageMode,
+    isContentVisible: Boolean = true,
     onTooltipClick: () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
@@ -144,8 +148,9 @@ fun CurrentModeButtonTooltip(
         UsageMode.ON_BOARDING_COMPLETE -> stringResource(R.string.onboarding_home_tooltitp)
         UsageMode.DEFAULT -> stringResource(R.string.onboarding_home_button_help)
     }
-    val displayed =
-        appUsageMode == UsageMode.ON_BOARDING || appUsageMode == UsageMode.ON_BOARDING_COMPLETE
+    // The popup tooltip escapes the exit animation, so remove it as soon as content hides.
+    val displayed = isContentVisible &&
+        (appUsageMode == UsageMode.ON_BOARDING || appUsageMode == UsageMode.ON_BOARDING_COMPLETE)
 
     val tooltipState = rememberTooltipState(initialIsVisible = false, isPersistent = true)
     
@@ -168,6 +173,8 @@ fun CurrentModeButtonTooltip(
                 // We need to manage the caret because we can't customize the material
                 // tooltip position
                 modifier = Modifier
+                    // Hide at once (dismiss() fades too slowly); keep its size to avoid a jump.
+                    .alpha(if (isContentVisible) 1f else 0f)
                     .padding(horizontal = 55.dp)
                     .drawBehind(drawCaret(anchorBounds, density, isDark)),
 

@@ -37,6 +37,7 @@
     <style name="Theme.SpringLauncher.Home" parent="@style/Theme.SpringLauncher">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowSplashscreenContent">@null</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
         <item name="android:windowSplashScreenBackground">@android:color/transparent</item>

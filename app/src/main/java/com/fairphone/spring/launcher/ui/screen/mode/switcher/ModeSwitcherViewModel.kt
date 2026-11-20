@@ -16,6 +16,7 @@ import com.fairphone.spring.launcher.domain.usecase.profile.GetAllProfilesUseCas
 import com.fairphone.spring.launcher.domain.usecase.profile.SetActiveProfileUseCase
 import com.fairphone.spring.launcher.domain.usecase.profile.SetEditedProfileUseCase
 import com.fairphone.spring.launcher.util.Constants
+import com.fairphone.spring.launcher.util.MomentsWallpaperManager
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -27,7 +28,13 @@ class ModeSwitcherViewModel(
     private val getAllProfilesUseCase: GetAllProfilesUseCase,
     private val setActiveProfileUseCase: SetActiveProfileUseCase,
     private val setEditedProfileUseCase: SetEditedProfileUseCase,
+    private val momentsWallpaperManager: MomentsWallpaperManager,
 ) : ViewModel() {
+
+    init {
+        // Keep the wallpaper image loaded so a profile switch crossfades it instantly.
+        viewModelScope.launch { momentsWallpaperManager.keepImageLoaded() }
+    }
 
     val screenState: StateFlow<ModeSwitcherScreenState?> =
         getAllProfilesUseCase.execute(Unit)
