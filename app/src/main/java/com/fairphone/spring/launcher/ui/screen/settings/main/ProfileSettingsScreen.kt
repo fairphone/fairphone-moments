@@ -51,6 +51,7 @@ import com.fairphone.spring.launcher.ui.component.ConfirmDialog
 import com.fairphone.spring.launcher.ui.component.LauncherProfileSettingsTopBar
 import com.fairphone.spring.launcher.ui.component.ProfileNameEditorDialog
 import com.fairphone.spring.launcher.ui.component.SettingListItem
+import com.fairphone.spring.launcher.ui.component.SettingSwitchItem
 import com.fairphone.spring.launcher.ui.screen.settings.contacts.allowedContactSubtitle
 import com.fairphone.spring.launcher.ui.theme.FairphoneTypography
 import com.fairphone.spring.launcher.ui.theme.SpringLauncherTheme
@@ -69,6 +70,7 @@ fun ProfileSettingsScreen(
     onNavigateToAppearanceSettings: () -> Unit,
     onNavigateToSoundAndVibrationSettings: () -> Unit,
     onNavigateToPowerSavingSettings: () -> Unit,
+    onPauseWorkProfileChanged: (Boolean) -> Unit,
     onModeDeletionClick: () -> Unit
 ) {
     when (screenState) {
@@ -84,6 +86,7 @@ fun ProfileSettingsScreen(
                 visibleApps = screenState.visibleApps,
                 isActiveProfile = screenState.isActiveProfile,
                 hasMultipleProfiles = screenState.hasMultipleProfiles,
+                canPauseWorkProfile = screenState.canPauseWorkProfile,
                 onEditProfileName = onEditProfileName,
                 onProfileIconClick = onProfileIconClick,
                 onSwitchToThisProfileClick = onSwitchToThisProfileClick,
@@ -94,6 +97,7 @@ fun ProfileSettingsScreen(
                 onNavigateToAppearanceSettings = onNavigateToAppearanceSettings,
                 onNavigateToSoundAndVibrationSettings = onNavigateToSoundAndVibrationSettings,
                 onNavigateToPowerSavingSettings = onNavigateToPowerSavingSettings,
+                onPauseWorkProfileChanged = onPauseWorkProfileChanged,
                 onModeDeletionClick = onModeDeletionClick
             )
         }
@@ -107,6 +111,7 @@ fun ProfileSettingsScreen(
     visibleApps: List<AppInfo>,
     isActiveProfile: Boolean,
     hasMultipleProfiles: Boolean,
+    canPauseWorkProfile: Boolean,
     onProfileIconClick: () -> Unit,
     onEditProfileName: (String) -> Unit,
     onSwitchToThisProfileClick: () -> Unit,
@@ -117,6 +122,7 @@ fun ProfileSettingsScreen(
     onNavigateToAppearanceSettings: () -> Unit,
     onNavigateToSoundAndVibrationSettings: () -> Unit,
     onNavigateToPowerSavingSettings: () -> Unit,
+    onPauseWorkProfileChanged: (Boolean) -> Unit,
     onModeDeletionClick: () -> Unit
 ) {
     var showProfileNameEditor by remember { mutableStateOf(false) }
@@ -216,6 +222,14 @@ fun ProfileSettingsScreen(
                     subtitle = stringResource(profile.soundSetting.toVO().titleResource),
                     onClick = onNavigateToSoundAndVibrationSettings
                 )
+                if (canPauseWorkProfile) {
+                    SettingSwitchItem(
+                        state = profile.pauseWorkProfileEnabled,
+                        title = stringResource(R.string.setting_pause_work_profile_title),
+                        subtitle = stringResource(R.string.setting_pause_work_profile_description),
+                        onClick = onPauseWorkProfileChanged,
+                    )
+                }
 //                SettingListItem(
 //                    enabled = false,
 //                    title = stringResource(R.string.setting_title_power_saving),
@@ -316,6 +330,7 @@ fun ProfileSettings_Preview() {
             visibleApps = emptyList(),
             isActiveProfile = true,
             hasMultipleProfiles = true,
+            canPauseWorkProfile = true,
             onEditProfileName = {},
             onProfileIconClick = {},
             onNavigateToAllowedAppSettings = {},
@@ -326,6 +341,7 @@ fun ProfileSettings_Preview() {
             onNavigateToAppearanceSettings = {},
             onNavigateToSoundAndVibrationSettings = {},
             onNavigateToPowerSavingSettings = {},
+            onPauseWorkProfileChanged = {},
             onModeDeletionClick = {}
         )
     }

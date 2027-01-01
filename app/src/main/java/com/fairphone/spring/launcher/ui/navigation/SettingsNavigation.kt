@@ -89,6 +89,7 @@ fun SettingsNavigation(
                     navController.navigate(SoundAndVibrationSettings)
                 },
                 onNavigateToPowerSavingSettings = {},
+                onPauseWorkProfileChanged = viewModel::updatePauseWorkProfile,
                 onModeDeletionClick = {
                     viewModel.deleteProfile()
                     onCloseSettings()

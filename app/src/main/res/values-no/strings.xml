@@ -111,4 +111,6 @@
     <string name="setting_blue_light_filter_descritpion">Gjør skjermen skånsom for øynene om natten</string>
     <string name="setting_grayscale_title">Gråskala</string>
     <string name="setting_grayscale_description">Gjør skjermen svart-hvitt.</string>
+    <string name="setting_pause_work_profile_title">Sett jobbprofilen på pause</string>
+    <string name="setting_pause_work_profile_description">Slår av jobbapper mens dette Moment er på</string>
 </resources>

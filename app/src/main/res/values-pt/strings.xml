@@ -112,4 +112,6 @@
     <string name="setting_blue_light_filter_descritpion">Torna o ecrã mais confortável para os olhos à noite</string>
     <string name="setting_grayscale_title">Tons de Cinza</string>
     <string name="setting_grayscale_description">Transforma o seu ecrã em preto e branco.</string>
+    <string name="setting_pause_work_profile_title">Colocar o perfil de trabalho em pausa</string>
+    <string name="setting_pause_work_profile_description">Desativa as aplicações de trabalho enquanto este Moment está ativo</string>
 </resources>

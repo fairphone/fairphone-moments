@@ -111,4 +111,6 @@
     <string name="setting_blue_light_filter_descritpion">Rend l\'écran plus agréable pour vos yeux la nuit</string>
     <string name="setting_grayscale_title">Niveaux de gris</string>
     <string name="setting_grayscale_description">Active le mode noir et blanc sur votre écran.</string>
+    <string name="setting_pause_work_profile_title">Mettre en pause le profil pro</string>
+    <string name="setting_pause_work_profile_description">Désactive les applications professionnelles quand ce Moment est activé</string>
 </resources>

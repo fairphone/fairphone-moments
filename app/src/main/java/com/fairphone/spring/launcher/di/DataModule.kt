@@ -30,6 +30,8 @@ import com.fairphone.spring.launcher.data.repository.LauncherProfileRepositoryIm
 import com.fairphone.spring.launcher.data.serializer.LauncherProfilesSerializer
 import com.fairphone.spring.launcher.util.DeviceAppearanceManager
 import com.fairphone.spring.launcher.util.DeviceAppearanceManagerImpl
+import com.fairphone.spring.launcher.util.WorkProfileManager
+import com.fairphone.spring.launcher.util.WorkProfileManagerImpl
 import com.fairphone.spring.launcher.util.ZenNotificationManager
 import com.fairphone.spring.launcher.util.ZenNotificationManagerImpl
 import org.koin.android.ext.koin.androidContext
@@ -46,6 +48,7 @@ val dataModule = module {
     single<AppPrefs> { AppPrefsImpl(androidContext().appPrefsDataStore) }
     factoryOf(::ZenNotificationManagerImpl) { bind<ZenNotificationManager>() }
     factoryOf(::DeviceAppearanceManagerImpl) { bind<DeviceAppearanceManager>() }
+    singleOf(::WorkProfileManagerImpl) { bind<WorkProfileManager>() }
 }
 
 /**

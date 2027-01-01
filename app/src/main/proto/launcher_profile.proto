@@ -37,6 +37,7 @@ message LauncherProfile {
     string zenRuleId = 20;
     repeated LauncherProfileApp launcher_profile_apps = 21;
     bool grayScaleEnabled = 22;
+    bool pauseWorkProfileEnabled = 23;
 }
 
 message LauncherProfileApp {

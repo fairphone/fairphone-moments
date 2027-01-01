@@ -129,4 +129,6 @@
     <string name="setting_blue_light_filter_descritpion">Makes the screen easier on your eyes at night</string>
     <string name="setting_grayscale_title">Grayscale</string>
     <string name="setting_grayscale_description">Turns your screen in black and white color setup</string>
+    <string name="setting_pause_work_profile_title">Pause work profile</string>
+    <string name="setting_pause_work_profile_description">Turns off work apps while this Moment is on</string>
 </resources>

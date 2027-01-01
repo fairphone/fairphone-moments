@@ -110,4 +110,6 @@
     <string name="setting_blue_light_filter_descritpion">Entlastet Ihre Augen nachts beim Bildschirmlesen</string>
     <string name="setting_grayscale_title">Graustufen</string>
     <string name="setting_grayscale_description">Stellt Ihren Bildschirm auf Schwarzweiß um.</string>
+    <string name="setting_pause_work_profile_title">Arbeitsprofil pausieren</string>
+    <string name="setting_pause_work_profile_description">Deaktiviert geschäftliche Apps, solange dieser Moment aktiv ist</string>
 </resources>

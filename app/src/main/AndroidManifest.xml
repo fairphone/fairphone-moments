@@ -28,6 +28,12 @@
     <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Permission needed to pause/resume the work profile.
+         When the app is preinstalled as a privileged app, the system image must also list it in
+         privapp-permissions-com.fairphone.spring.launcher.xml, otherwise the device may not boot. -->
+    <uses-permission android:name="android.permission.MODIFY_QUIET_MODE"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- Permission needed to enable/sable power saving mode -->
     <uses-permission android:name="android.permission.POWER_SAVER"
         tools:ignore="ProtectedPermissions" />
