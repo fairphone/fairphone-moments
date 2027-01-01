@@ -51,6 +51,12 @@ interface AppPrefs {
 
     suspend fun isBlueLightFilterEnabled(): Boolean
     suspend fun setBlueLightFilter(enabled: Boolean)
+
+    /**
+     * Whether the work profile is currently paused because of a Moment (and not by the user).
+     */
+    suspend fun isWorkProfilePausedByMoment(): Boolean
+    suspend fun setWorkProfilePausedByMoment(paused: Boolean)
 }
 
 class AppPrefsImpl(private val dataStore: DataStore<Preferences>) : AppPrefs {
@@ -60,6 +66,7 @@ class AppPrefsImpl(private val dataStore: DataStore<Preferences>) : AppPrefs {
         val DEVICE_RINGER_MODE = intPreferencesKey("device_ringer_mode")
         val DEVICE_UI_MODE = intPreferencesKey("device_ui_mode")
         val BLUE_LIGHT_FILTER = booleanPreferencesKey("blue_light_filter")
+        val WORK_PROFILE_PAUSED_BY_MOMENT = booleanPreferencesKey("work_profile_paused_by_moment")
     }
 
     override suspend fun isFirstTimeUse(): Boolean {
@@ -124,6 +131,18 @@ class AppPrefsImpl(private val dataStore: DataStore<Preferences>) : AppPrefs {
     override suspend fun setBlueLightFilter(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[BLUE_LIGHT_FILTER] = enabled
+        }
+    }
+
+    override suspend fun isWorkProfilePausedByMoment(): Boolean {
+        return dataStore.data.map { prefs ->
+            prefs[WORK_PROFILE_PAUSED_BY_MOMENT] ?: false
+        }.first()
+    }
+
+    override suspend fun setWorkProfilePausedByMoment(paused: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[WORK_PROFILE_PAUSED_BY_MOMENT] = paused
         }
     }
 }

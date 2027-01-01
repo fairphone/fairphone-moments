@@ -111,4 +111,6 @@
     <string name="setting_blue_light_filter_descritpion">Hace que la pantalla sea más cómoda para la vista por la noche.</string>
     <string name="setting_grayscale_title">Escala de grises</string>
     <string name="setting_grayscale_description">Convierte la pantalla en blanco y negro.</string>
+    <string name="setting_pause_work_profile_title">Pausar el perfil de trabajo</string>
+    <string name="setting_pause_work_profile_description">Desactiva las aplicaciones de trabajo mientras este Moment está activado</string>
 </resources>

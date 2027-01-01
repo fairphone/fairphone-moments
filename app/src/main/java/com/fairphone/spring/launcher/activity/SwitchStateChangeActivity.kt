@@ -88,6 +88,9 @@ class SwitchStateChangeActivity : ComponentActivity() {
         // handleDnd
         handleDnd(switchState!!)
 
+        // Pause or resume the work profile
+        viewModel.handleWorkProfile(switchState!!)
+
         // Handle lockscreen wallpaper
         handleLockscreenWallpaper(switchState!!)
 

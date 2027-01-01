@@ -23,6 +23,7 @@ import com.fairphone.spring.launcher.domain.usecase.profile.GetEditedProfileUseC
 import com.fairphone.spring.launcher.domain.usecase.profile.SetActiveProfileUseCase
 import com.fairphone.spring.launcher.domain.usecase.profile.UpdateLauncherProfileUseCase
 import com.fairphone.spring.launcher.ui.icons.mode.ModeIcon
+import com.fairphone.spring.launcher.util.WorkProfileManager
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -39,7 +40,8 @@ class ProfileSettingsViewModel(
     private val setActiveProfileUseCase: SetActiveProfileUseCase,
     private val getAllProfilesUseCase: GetAllProfilesUseCase,
     private val updateLauncherProfileUseCase: UpdateLauncherProfileUseCase,
-    private val deleteLauncherProfileUseCase: DeleteLauncherProfileUseCase
+    private val deleteLauncherProfileUseCase: DeleteLauncherProfileUseCase,
+    private val workProfileManager: WorkProfileManager,
 ) : ViewModel() {
 
     val screenState: StateFlow<ProfileSettingsScreenState> =
@@ -52,6 +54,7 @@ class ProfileSettingsViewModel(
                     visibleApps = visibleApps,
                     hasMultipleProfiles = combined.first.size > 1,
                     isActiveProfile = combined.second.id == activeProfile.id,
+                    canPauseWorkProfile = workProfileManager.canPauseWorkProfile(),
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -84,6 +87,13 @@ class ProfileSettingsViewModel(
 
     }
 
+    fun updatePauseWorkProfile(enabled: Boolean) = viewModelScope.launch {
+        val editedProfile = getEditedProfileUseCase.execute(Unit).first()
+        updateLauncherProfileUseCase.execute(
+            editedProfile.toBuilder().setPauseWorkProfileEnabled(enabled).build()
+        )
+    }
+
     fun setEditedProfileAsActive() = viewModelScope.launch {
         val editedProfile = getEditedProfileUseCase.execute(Unit).first()
         setActiveProfileUseCase.execute(editedProfile.id)
@@ -102,5 +112,6 @@ sealed interface ProfileSettingsScreenState {
         val visibleApps: List<AppInfo>,
         val hasMultipleProfiles: Boolean,
         val isActiveProfile: Boolean,
+        val canPauseWorkProfile: Boolean,
     ) : ProfileSettingsScreenState
 }

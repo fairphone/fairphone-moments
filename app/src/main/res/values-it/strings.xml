@@ -112,4 +112,6 @@
     <string name="setting_blue_light_filter_descritpion">Rende lo schermo meno affaticante per gli occhi di notte</string>
     <string name="setting_grayscale_title">Scala di grigi</string>
     <string name="setting_grayscale_description">Trasforma lo schermo in bianco e nero.</string>
+    <string name="setting_pause_work_profile_title">Metti in pausa il profilo di lavoro</string>
+    <string name="setting_pause_work_profile_description">Disattiva le app di lavoro quando questo Moment è attivo</string>
 </resources>

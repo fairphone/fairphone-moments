@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.fairphone.spring.launcher.data.model.SwitchState
 import com.fairphone.spring.launcher.data.model.protos.LauncherProfile
 import com.fairphone.spring.launcher.domain.usecase.ToggleDndUseCase
+import com.fairphone.spring.launcher.domain.usecase.ToggleWorkProfileUseCase
 import com.fairphone.spring.launcher.domain.usecase.profile.GetActiveProfileUseCase
 import com.fairphone.spring.launcher.domain.usecase.profile.InitializeSpringLauncherUseCase
 import com.fairphone.spring.launcher.util.isDoNotDisturbAccessGranted
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 class SwitchStateChangeViewModel(
     private val getActiveProfileUseCase: GetActiveProfileUseCase,
     private val toggleDndUseCase: ToggleDndUseCase,
+    private val toggleWorkProfileUseCase: ToggleWorkProfileUseCase,
     private val initializeSpringLauncherUseCase: InitializeSpringLauncherUseCase,
 ) : ViewModel() {
 
@@ -48,6 +50,10 @@ class SwitchStateChangeViewModel(
             SwitchState.DISABLED -> false
         }
         toggleDndUseCase.execute(enableDnd)
+    }
+
+    fun handleWorkProfile(switchState: SwitchState) = viewModelScope.launch {
+        toggleWorkProfileUseCase.execute(switchState == SwitchState.ENABLED)
     }
 
     fun handleLockscreenWallpaper(context: Context, switchState: SwitchState) {

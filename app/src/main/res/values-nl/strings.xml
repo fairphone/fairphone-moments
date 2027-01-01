@@ -110,4 +110,6 @@
     <string name="setting_blue_light_filter_descritpion">Maakt het scherm\'s nachts minder belastend voor je ogen</string>
     <string name="setting_grayscale_title">Grijstinten</string>
     <string name="setting_grayscale_description">Zet uw scherm in zwart-wit.</string>
+    <string name="setting_pause_work_profile_title">Werkprofiel pauzeren</string>
+    <string name="setting_pause_work_profile_description">Schakelt werk-apps uit zolang dit Moment aan staat</string>
 </resources>
