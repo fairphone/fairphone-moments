@@ -17,6 +17,7 @@ import com.fairphone.spring.launcher.ui.theme.modeButtonColorStaticDarkWallpaper
 
 fun LauncherColors.areStaticColors(): Boolean =
             this == LauncherColors.Black ||
+            this == LauncherColors.Oled ||
             this == LauncherColors.White ||
             this == LauncherColors.Green ||
             this == LauncherColors.Blue

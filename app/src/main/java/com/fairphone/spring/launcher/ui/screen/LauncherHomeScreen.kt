@@ -52,6 +52,7 @@ fun LauncherHomeScreen(
     val screenState by viewModel.screenState.collectAsStateWithLifecycle()
     val useDarkTheme = when (screenState?.activeProfile?.colors()) {
         LauncherColors.Black -> true
+        LauncherColors.Oled -> true
         LauncherColors.Green -> true
         LauncherColors.Blue -> true
         LauncherColors.White -> false
